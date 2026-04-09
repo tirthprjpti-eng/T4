@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Nexus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html, body { overflow-x: hidden; }
+        
+        /* Modal Scroll & Nav Visibility Lock */
+        html.modal-open, html.modal-open body { overflow: hidden; overscroll-behavior: none; }
+        html.modal-open nav, html.modal-open #theme-toggle { display: none !important; }
+        
+        /* Form Element Dark Mode */
+        option { background-color: #ffffff; color: #0f172a; }
+        html.dark option { background-color: #0f172a; color: #f8fafc; }
+
+        /* Animations */
+        .view-section { display: none; animation: fadeIn 0.4s ease-out; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        #toast { transition: opacity 0.3s, transform 0.3s; }
+        #toast.show { opacity: 1; transform: translateX(0); }
+        #toast.hide { opacity: 0; transform: translateX(100%); pointer-events: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-cyan-500/30">
+
+    <!-- Global Background Effects -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full blur-[120px] transition-colors bg-cyan-400/30 dark:bg-cyan-600/20"></div>
+        <div class="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full blur-[120px] transition-colors bg-purple-400/30 dark:bg-purple-600/20"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hide fixed top-24 right-4 z-50">
+        <div class="bg-emerald-500/90 backdrop-blur-md text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 border border-emerald-400/50">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span id="toast-msg" class="font-semibold">Success!</span>
+        </div>
+    </div>
+
+    <!-- Floating Theme Toggle -->
+    <button id="theme-toggle" onclick="toggleTheme()" class="fixed bottom-6 right-6 p-4 rounded-full shadow-2xl z-40 transition-all duration-300 hover:scale-110 active:scale-95 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
+        <i data-lucide="sun" class="hidden dark:block w-6 h-6"></i>
+        <i data-lucide="moon" class="block dark:hidden w-6 h-6"></i>
+    </button>
+
+    <!-- Navigation -->
+    <nav id="main-nav" class="fixed w-full z-40 backdrop-blur-xl border-b transition-all duration-300 bg-white/70 border-slate-200 dark:bg-slate-950/60 dark:border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="navigate('home')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                        <i data-lucide="zap" class="text-white w-6 h-6"></i>
+                    </div>
+                    <span class="font-black text-2xl tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-500 dark:from-white dark:to-slate-400">
+                        Nexus<span class="text-cyan-500">.</span>
+                    </span>
+                </div>
+
+                <div class="hidden md:flex space-x-1 items-center" id="nav-desktop"></div>
+
+                <div class="md:hidden flex items-center gap-2">
+                    <button onclick="toggleMobileMenu()" class="p-2 rounded-lg transition-colors bg-slate-100 border border-slate-200 hover:bg-slate-200 text-slate-600 dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 dark:text-slate-300">
+                        <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden border-b px-4 pt-2 pb-4 space-y-2 shadow-2xl bg-white border-slate-200 dark:bg-slate-900 dark:border-white/10"></div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen flex flex-col">
+        
+        <!-- HOME VIEW -->
+        <section id="view-home" class="view-section active flex-grow flex items-center justify-center py-12">
+            <div class="max-w-4xl w-full text-center space-y-8">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold mb-4 bg-cyan-50 border-cyan-200 text-cyan-700 dark:bg-cyan-500/10 dark:border-cyan-500/20 dark:text-cyan-400">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    Live Global Strategies
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-black tracking-tight leading-tight">
+                    Decode the Algorithm. <br/>
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600">
+                        Dominate the Market.
+                    </span>
+                </h1>
+                
+                <p class="text-lg md:text-xl max-w-2xl mx-auto leading-relaxed text-slate-600 dark:text-slate-400">
+                    The elite network where top digital marketers share battle-tested tactics, zero-click SEO secrets, and high-conversion ad architectures.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
+                    <button onclick="navigate('vault')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-lg hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:scale-105 transition-all flex items-center justify-center gap-2 group">
+                        Explore Vault <i data-lucide="chevron-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                    <button onclick="navigate('share')" class="w-full sm:w-auto px-8 py-4 rounded-xl border font-bold text-lg hover:scale-105 transition-all flex items-center justify-center gap-2 bg-white hover:bg-slate-50 border-slate-200 text-slate-800 shadow-sm dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/10 dark:text-white">
+                        <i data-lucide="share-2" class="w-5 h-5"></i> Share Tactic
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VAULT VIEW -->
+        <section id="view-vault" class="view-section w-full space-y-8">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 border-b pb-6 border-slate-200 dark:border-white/10">
+                <div class="w-full lg:w-1/3">
+                    <h2 class="text-3xl font-bold mb-2 text-slate-900 dark:text-white">Strategy Vault</h2>
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 w-4 h-4"></i>
+                        <input type="text" id="vault-search" placeholder="Search strategies..." oninput="handleSearch(this.value)" class="w-full border rounded-lg pl-10 pr-4 py-2 focus:ring-2 focus:ring-cyan-500/50 focus:outline-none transition-colors bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 dark:bg-slate-900/50 dark:border-white/10 dark:text-white dark:placeholder:text-slate-500" />
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+                    <div class="flex gap-2 overflow-x-auto hide-scrollbar" id="vault-filters"></div>
+                    <select id="vault-sort" onchange="handleSort(this.value)" class="border rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 appearance-none bg-white border-slate-300 text-slate-700 dark:bg-slate-900/50 dark:border-white/10 dark:text-slate-300">
+                        <option value="popular">🔥 Most Popular</option>
+                        <option value="new">✨ Newest</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="vault-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- SHARE VIEW -->
+        <section id="view-share" class="view-section max-w-2xl mx-auto w-full">
+            <div class="backdrop-blur-xl border rounded-3xl p-8 md:p-10 shadow-2xl relative overflow-hidden bg-white/90 border-slate-200 dark:bg-slate-900/60 dark:border-white/10">
+                <div class="absolute -top-20 -right-20 w-40 h-40 bg-cyan-500/30 blur-[60px] rounded-full"></div>
+                <div class="mb-8 relative">
+                    <div class="w-12 h-12 bg-blue-500/20 border border-blue-500/50 rounded-xl flex items-center justify-center mb-4">
+                        <i data-lucide="share-2" class="text-blue-500 w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-2 text-slate-900 dark:text-white">Distill Your Knowledge</h2>
+                </div>
+                <form id="share-form" class="space-y-6 relative z-10">
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Strategy Title</label>
+                        <input type="text" id="sf-title" placeholder="e.g., The Viral Content Loop Framework" class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:border-cyan-500/50 bg-white border-slate-300 text-slate-900 dark:bg-slate-950/50 dark:border-white/10 dark:text-white" required />
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Category</label>
+                            <select id="sf-cat" class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:border-cyan-500/50 bg-white border-slate-300 text-slate-900 dark:bg-slate-950/50 dark:border-white/10 dark:text-white">
+                                <option>SEO</option><option>Content</option><option>Social Media</option><option>Email</option><option>PPC</option><option>Analytics</option><option>Community</option><option>Systems</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Expected Impact</label>
+                            <select id="sf-impact" class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:border-cyan-500/50 bg-white border-slate-300 text-slate-900 dark:bg-slate-950/50 dark:border-white/10 dark:text-white">
+                                <option>Low</option><option>Medium</option><option>High</option><option>Very High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-slate-700 dark:text-slate-300">The Breakdown (2+ Paragraphs Recommended)</label>
+                        <textarea id="sf-content" rows="5" placeholder="Explain the strategy step-by-step..." class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:border-cyan-500/50 resize-none bg-white border-slate-300 text-slate-900 dark:bg-slate-950/50 dark:border-white/10 dark:text-white" required></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-4 rounded-xl hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] transition-all hover:-translate-y-1">Deploy Strategy to Vault</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- LEADERBOARD VIEW -->
+        <section id="view-leaderboard" class="view-section max-w-4xl mx-auto w-full">
+            <div class="text-center mb-10">
+                <h2 class="text-4xl font-black mb-4 flex items-center justify-center gap-3 text-slate-900 dark:text-white">
+                    <i data-lucide="award" class="text-yellow-500 w-10 h-10"></i> Elite Strategists
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400">Dynamically ranked by community impact.</p>
+            </div>
+            <div id="leaderboard-grid" class="backdrop-blur-xl border rounded-2xl overflow-hidden bg-white shadow-sm border-slate-200 dark:bg-slate-900/50 dark:border-white/10"></div>
+        </section>
+    </main>
+
+    <!-- MODAL INJECTION POINT -->
+    <div id="modal-container"></div>
+
+    <script>
+        const initialStrategies = [
+            { id: 1, title: "Start with Keyword Research Before Writing Anything", author: "SEO_Master", category: "SEO", impact: "High", timestamp: 1712550000000, upvotes: 450, content: "Most beginners write content and hope people find it. Flip that — use free tools like Google Keyword Planner or Ubersuggest to find what people are already searching for, then create content around those exact terms.\n\nBy understanding exactly what your audience is looking for, you can tailor your messaging to meet their needs. This proactive approach ensures your content has a guaranteed audience from day one, rather than relying on luck to gain algorithmic traction." },
+            { id: 2, title: "Focus on Long-Tail Keywords", author: "TrafficHacker", category: "SEO", impact: "High", timestamp: 1712550001000, upvotes: 395, content: "Instead of competing for 'shoes,' target 'best running shoes for flat feet under $100.' Long-tail keywords have less competition and attract people who are ready to act.\n\nThese highly specific phrases might have lower search volume, but their conversion rate is exponentially higher. When a user types a detailed query, they are usually in the final stages of the buying cycle. By addressing these specific needs, you position your brand as the exact solution they are looking for." },
+            { id: 3, title: "Optimize Every Blog Post with On-Page SEO", author: "RankGenius", category: "SEO", impact: "Very High", timestamp: 1712550002000, upvotes: 512, content: "Add your keyword in the title, first paragraph, one H2 heading, meta description, and image alt text. This simple checklist alone puts you ahead of most beginners.\n\nSearch engines use these on-page elements to mathematically understand the context and relevance of your page. Consistently applying these basic technical SEO practices ensures your content gets properly indexed and ranked for the exact right search queries." },
+            { id: 4, title: "Repurpose One Blog Post into Multiple Formats", author: "ContentKing", category: "Content", impact: "High", timestamp: 1712550003000, upvotes: 480, content: "Turn a single article into a YouTube video, an Instagram carousel, a LinkedIn post, and an email newsletter. One idea, five pieces of content — this solves the 'I don't have enough content' problem instantly.\n\nThis 'hub and spoke' model of content creation maximizes the ROI of your time. Different people prefer consuming content in different ways, so adapting your core message across various mediums ensures maximum reach and engagement." },
+            { id: 5, title: "Create a Content Calendar", author: "SystemCreator", category: "Content", impact: "Medium", timestamp: 1712550004000, upvotes: 340, content: "Inconsistency is the #1 reason beginners fail. Plan your content at least 2 weeks in advance using a simple Google Sheet. Consistency beats perfection every time.\n\nA calendar eliminates the daily stress of deciding what to post. It allows you to plan cohesive campaigns, align your marketing with upcoming events or product launches, and maintain a steady rhythm that algorithms fundamentally favor." },
+            { id: 6, title: "Pick ONE Platform First, Master It, Then Expand", author: "FocusNinja", category: "Social Media", impact: "High", timestamp: 1712550005000, upvotes: 425, content: "Beginners spread themselves too thin across 5 platforms and do none of them well. Identify where your target audience spends the most time and dominate that one platform first.\n\nEach platform has its own unique algorithm, culture, and content format. By focusing your energy on mastering one, you can build a highly engaged community and deeply understand the mechanics of growth before diversifying your attention." },
+            { id: 7, title: "Use the 80/20 Rule for Social Media Content", author: "ValueGiver", category: "Social Media", impact: "Medium", timestamp: 1712550006000, upvotes: 388, content: "80% of your posts should educate, entertain, or inspire. Only 20% should be promotional. This stops you from coming across as spammy and builds real trust.\n\nYour audience follows you for value, not just sales pitches. By consistently providing actionable advice or entertainment, you build reciprocity and trust. When you finally do make an offer, your audience will be much more receptive." },
+            { id: 8, title: "Engage Before You Post (the '30-Minute Rule')", author: "CommunityPro", category: "Social Media", impact: "High", timestamp: 1712550007000, upvotes: 460, content: "Spend 30 minutes commenting and engaging with others in your niche before you publish your own post. This boosts your algorithmic reach and builds community relationships.\n\nSocial media algorithms reward accounts that are active participants, not just broadcasters. Engaging with others before you post signals to the platform that you are an active user, often resulting in an algorithmic boost for your own content." },
+            { id: 9, title: "Use Trending Audio on Reels and TikToks", author: "ViralHacker", category: "Social Media", impact: "Very High", timestamp: 1712550008000, upvotes: 530, content: "You don't need a production studio. Using a trending sound can multiply your reach by 5–10x organically. Check the 'trending' section in both apps weekly.\n\nPlatforms actively push content that uses trending features to encourage adoption. By jumping on audio trends early, you ride the wave of the algorithm's organic push, exposing your brand to thousands of non-followers without ad spend." },
+            { id: 10, title: "Batch-Create Content in One Sitting", author: "TimeSaver", category: "Social Media", impact: "High", timestamp: 1712550009000, upvotes: 415, content: "Instead of creating content daily (exhausting!), dedicate 2–3 hours once a week to create and schedule all your posts. Tools like Buffer or Later make this easy and free.\n\nContext switching kills productivity. By dedicating a single block of time exclusively to content creation, you get into a flow state, produce higher quality work, and free up the rest of your week for other critical business tasks." },
+            { id: 11, title: "Start Building Your Email List from Day One", author: "ListBuilder", category: "Email", impact: "Very High", timestamp: 1712550010000, upvotes: 620, content: "Social media platforms can disappear or change their algorithm overnight — your email list belongs to you. Offer a free lead magnet (checklist, template, mini-guide) to get people to subscribe.\n\nAn email list is an asset you own completely, immune to algorithm changes or platform bans. It provides a direct line of communication to your most engaged followers, resulting in the highest conversion rates of any digital channel." },
+            { id: 12, title: "Write Subject Lines Like Text Messages", author: "CopyCraftsman", category: "Email", impact: "High", timestamp: 1712550011000, upvotes: 375, content: "'Quick question for you 👀' outperforms 'Our Monthly Newsletter — Issue #12.' Keep subject lines short, curious, and human.\n\nPeople skim their inboxes looking for reasons to delete emails. A conversational, intriguing subject line stands out among corporate newsletters. It creates a curiosity gap that compels the recipient to open the email to learn more." },
+            { id: 13, title: "Segment Your Email List Early", author: "DataNerd", category: "Email", impact: "High", timestamp: 1712550012000, upvotes: 290, content: "Tag subscribers based on their interests or behavior. Sending relevant emails to the right people dramatically improves open rates and reduces unsubscribes.\n\nNot everyone on your list has the same problems or interests. By segmenting your audience, you can send highly targeted offers. This relevance dramatically increases engagement and prevents your emails from being marked as spam." },
+            { id: 14, title: "Set Up a Welcome Email Sequence", author: "AutomationGuru", category: "Email", impact: "Very High", timestamp: 1712550013000, upvotes: 580, content: "The moment someone subscribes, send them 3–5 automated emails over a week: introduce yourself, deliver value, share your story, and make a soft offer. This runs on autopilot.\n\nThe welcome sequence strikes when a subscriber's interest is at its absolute peak. It acts as an automated salesperson, smoothly transitioning a cold lead into a warm prospect by demonstrating your expertise and value." },
+            { id: 15, title: "A/B Test Your Subject Lines", author: "TestEverything", category: "Email", impact: "Medium", timestamp: 1712550014000, upvotes: 210, content: "Most email platforms let you test two subject lines and automatically send the winner. Test one variable at a time to learn what your audience responds to.\n\nWhat you think will work is often different from what actually works. A/B testing removes the guesswork from your marketing. Over time, these small optimizations compound, leading to significantly higher overall open and click-through rates." },
+            { id: 16, title: "Start with a Tiny Budget and Test First", author: "AdBuyer", category: "PPC", impact: "High", timestamp: 1712550015000, upvotes: 490, content: "Don't spend $500 on your first ad. Start with $5–$10/day, test 3–4 different ad creatives, find what works, then scale only the winner. This prevents burning money.\n\nPaid advertising is essentially buying data. Starting small allows you to cheaply identify which combinations of headlines, images, and targeting yield the lowest cost-per-click before you scale your budget aggressively." },
+            { id: 17, title: "Retarget Website Visitors Before Cold Traffic", author: "PixelMaster", category: "PPC", impact: "Very High", timestamp: 1712550016000, upvotes: 550, content: "Install the Facebook Pixel and Google Tag on your website immediately. Retargeting people who already visited your site converts 3–5x better than targeting strangers.\n\nPeople rarely buy on their first interaction with a brand. Retargeting acts as a digital reminder, keeping your brand top-of-mind. Since these users have already shown interest, the cost to convert them is exponentially lower." },
+            { id: 18, title: "Use Google Search Ads for High-Intent Traffic", author: "SearchGuru", category: "PPC", impact: "High", timestamp: 1712550017000, upvotes: 420, content: "When someone types 'buy yoga mat online,' they're ready to purchase. Google Search Ads put you directly in front of buyers at the moment of decision.\n\nUnlike social media ads which interrupt people, search ads intercept people who are actively looking for a solution. This high-intent environment means you are bidding on highly qualified leads ready to make a purchasing decision." },
+            { id: 19, title: "Create a Dedicated Landing Page for Every Ad", author: "ConversionPro", category: "PPC", impact: "Very High", timestamp: 1712550018000, upvotes: 610, content: "Never send paid traffic to your homepage. Build a focused landing page with one clear call-to-action. This alone can double or triple your conversion rate.\n\nHomepages are full of distractions and multiple links. A dedicated landing page strips away the navigation and focuses the visitor on one singular goal—whether that's submitting an email or making a purchase—drastically improving conversion." },
+            { id: 20, title: "Study Competitors' Ads Before Spending", author: "SpyNinja", category: "PPC", impact: "Medium", timestamp: 1712550019000, upvotes: 380, content: "Use the Facebook Ad Library (completely free) to see every ad your competitors are running. If an ad has been running for months, it's working.\n\nCompetitor research is the ultimate shortcut. If a brand is spending money to keep an ad running for a long period, it means the ad is profitable. You can reverse-engineer their hooks and offers to create your own winning campaigns." },
+            { id: 21, title: "Install Google Analytics 4 Immediately", author: "MetricsGuy", category: "Analytics", impact: "Very High", timestamp: 1712550020000, upvotes: 440, content: "You can't improve what you don't measure. GA4 is free and shows you where your traffic comes from, which pages people love, and where they drop off.\n\nWithout analytics, you are flying blind. GA4 helps you identify which specific marketing channels are actually driving revenue versus just driving vanity traffic. This allows you to allocate your time and budget to the most profitable activities." },
+            { id: 22, title: "Track Only 3–5 Key Metrics", author: "Essentialist", category: "Analytics", impact: "High", timestamp: 1712550021000, upvotes: 365, content: "Beginners get paralyzed by data. Focus only on: website traffic, conversion rate, email open rate, social media engagement rate, and cost per lead.\n\nVanity metrics like 'likes' don't pay the bills. By ruthlessly focusing only on metrics that directly correlate with revenue and growth, you avoid analysis paralysis and can make fast, effective decisions to scale your business." },
+            { id: 23, title: "Do a Weekly 'What Worked' Review", author: "GrowthMind", category: "Analytics", impact: "High", timestamp: 1712550022000, upvotes: 310, content: "Every Friday, spend 15 minutes asking: what content got the most engagement? What drove the most traffic? What converted best? Double down on what works.\n\nMarketing is an iterative process of testing and learning. A weekly review forces you to step back from execution and focus on strategy. It ensures you are constantly optimizing your approach based on real-world data and feedback." },
+            { id: 24, title: "Use Heatmaps to See User Behavior", author: "UX_Researcher", category: "Analytics", impact: "Medium", timestamp: 1712550023000, upvotes: 275, content: "Free tools like Microsoft Clarity show you exactly where visitors click, scroll, and drop off on your website. This reveals hidden UX problems.\n\nSometimes a button is too hard to find, or a form is too long. Heatmaps provide a visual representation of user frustration and engagement. Fixing these small UX bottlenecks can often double your conversion rate overnight." },
+            { id: 25, title: "Collaborate with Micro-Influencers", author: "Networker", category: "Community", impact: "High", timestamp: 1712550024000, upvotes: 430, content: "You don't need a celebrity. Influencers with 5,000–50,000 highly engaged followers in your niche often deliver better ROI than mega-influencers.\n\nMicro-influencers have smaller, but intensely loyal and niche-specific audiences. Their endorsements feel more like a recommendation from a friend rather than a paid celebrity ad, resulting in much higher trust and conversion rates." },
+            { id: 26, title: "Join Online Communities", author: "ForumMaster", category: "Community", impact: "Medium", timestamp: 1712550025000, upvotes: 345, content: "Find 3–5 active Facebook Groups, Reddit communities, or Discord servers in your niche. Don't sell — just help people genuinely to build trust.\n\nCommunities are where your target audience goes to ask questions and share pain points. By positioning yourself as a helpful expert rather than a salesperson, you naturally attract high-quality leads who already trust your authority." },
+            { id: 27, title: "Ask Happy Customers for Reviews", author: "SocialProof", category: "Community", impact: "Very High", timestamp: 1712550026000, upvotes: 560, content: "Social proof is the most underused marketing tool for beginners. A simple automated follow-up email asking 'How was your experience?' works wonders.\n\nBefore making a purchase, modern consumers actively seek out peer reviews to mitigate risk. Highlighting real customer success stories provides the external validation needed to push hesitant prospects over the buying line." },
+            { id: 28, title: "Build a Simple Marketing Funnel", author: "FunnelArchitect", category: "Systems", impact: "Very High", timestamp: 1712550027000, upvotes: 680, content: "Think of it as a journey: Stranger → Follower → Email Subscriber → Customer → Repeat Buyer. Map out one simple path and optimize each step.\n\nA funnel visualizes the customer journey and highlights exactly where you are losing people. By breaking the marketing process down into distinct stages, you can isolate problems and optimize the specific step that is underperforming." },
+            { id: 29, title: "Automate Repetitive Marketing Tasks", author: "ZapierKing", category: "Systems", impact: "High", timestamp: 1712550028000, upvotes: 475, content: "Use free tools like Zapier to connect your apps. For example: when someone fills out your contact form → automatically add them to your email list.\n\nAs a beginner, your time is your most valuable resource. Automating administrative tasks ensures that no lead falls through the cracks and allows you to focus your energy on high-leverage activities like content creation and strategy." },
+            { id: 30, title: "Document Everything in a Playbook", author: "SOP_Builder", category: "Systems", impact: "Medium", timestamp: 1712550029000, upvotes: 295, content: "Write down every marketing process that works for you — even in bullet points. This lets you replicate success and avoid reinventing the wheel.\n\nA playbook transforms your marketing from random acts into a predictable system. When something works, documenting it ensures it can be repeated. As your business grows, this documentation becomes the training manual for your future team." }
+        ];
+
+        let state = {
+            page: 'home',
+            strategies: JSON.parse(localStorage.getItem('nexus_strats_v2')) || initialStrategies,
+            filter: 'All',
+            search: '',
+            sort: 'popular',
+            isDark: JSON.parse(localStorage.getItem('nexus_theme') ?? 'true')
+        };
+
+        const navItems = [
+            { id: 'home', icon: 'rocket', text: 'Home' },
+            { id: 'vault', icon: 'trending-up', text: 'Strategy Vault' },
+            { id: 'share', icon: 'plus', text: 'Share Strategy' },
+            { id: 'leaderboard', icon: 'award', text: 'Top Creators' }
+        ];
+
+        const categories = ['All', 'SEO', 'Content', 'Social Media', 'Email', 'PPC', 'Analytics', 'Community', 'Systems'];
+
+        function init() {
+            applyTheme();
+            renderNav();
+            navigate('home');
+        }
+
+        function toggleTheme() {
+            state.isDark = !state.isDark;
+            localStorage.setItem('nexus_theme', JSON.stringify(state.isDark));
+            applyTheme();
+            renderNav();
+            if(state.page === 'vault') renderVault();
+            if(state.page === 'leaderboard') renderLeaderboard();
+        }
+
+        function applyTheme() {
+            if (state.isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function navigate(pageId) {
+            state.page = pageId;
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${pageId}`).classList.add('active');
+            window.scrollTo(0, 0);
+            renderNav();
+            
+            if(pageId === 'vault') renderVault();
+            if(pageId === 'leaderboard') renderLeaderboard();
+            
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                document.getElementById('menu-icon').setAttribute('data-lucide', 'x');
+            } else {
+                menu.classList.add('hidden');
+                document.getElementById('menu-icon').setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        }
+
+        function renderNav() {
+            const desktop = document.getElementById('nav-desktop');
+            const mobile = document.getElementById('mobile-menu');
+            
+            const btnClass = state.isDark 
+                ? (active) => active ? 'bg-white/10 text-white shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : (active) => active ? 'bg-slate-100 text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50';
+
+            const mBtnClass = state.isDark
+                ? (active) => active ? 'bg-cyan-500/20 text-cyan-400' : 'text-slate-400 hover:bg-white/5'
+                : (active) => active ? 'bg-cyan-50 text-cyan-700' : 'text-slate-600 hover:bg-slate-50';
+
+            desktop.innerHTML = navItems.map(n => `
+                <button onclick="navigate('${n.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${btnClass(state.page === n.id)}">
+                    <i data-lucide="${n.icon}" class="w-[18px] h-[18px]"></i> ${n.text}
+                </button>
+            `).join('');
+
+            mobile.innerHTML = navItems.map(n => `
+                <button onclick="navigate('${n.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${mBtnClass(state.page === n.id)}">
+                    <i data-lucide="${n.icon}" class="w-[18px] h-[18px]"></i> ${n.text}
+                </button>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        function handleSearch(val) { state.search = val.toLowerCase(); renderVault(); }
+        function handleSort(val) { state.sort = val; renderVault(); }
+        function setFilter(cat) { state.filter = cat; renderVault(); }
+
+        function getImpactStyle(impact) {
+            if (impact === 'Very High') return 'bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-500/20 dark:text-purple-400 dark:border-purple-500/30';
+            if (impact === 'High') return 'bg-cyan-100 text-cyan-700 border-cyan-200 dark:bg-cyan-500/20 dark:text-cyan-400 dark:border-cyan-500/30';
+            return 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30';
+        }
+
+        function renderVault() {
+            const filters = document.getElementById('vault-filters');
+            filters.innerHTML = categories.map(cat => `
+                <button onclick="setFilter('${cat}')" class="px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all ${state.filter === cat ? 'bg-cyan-100 text-cyan-700 border border-cyan-300 dark:bg-cyan-500/20 dark:text-cyan-300 dark:border-cyan-500/50' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 dark:bg-white/5 dark:text-slate-400 dark:border-white/5 dark:hover:bg-white/10'}">
+                    ${cat}
+                </button>
+            `).join('');
+
+            let filtered = state.strategies.filter(s => 
+                (state.filter === 'All' || s.category === state.filter) &&
+                (s.title.toLowerCase().includes(state.search) || s.content.toLowerCase().includes(state.search))
+            );
+
+            filtered.sort((a, b) => state.sort === 'popular' ? b.upvotes - a.upvotes : b.timestamp - a.timestamp);
+
+            document.getElementById('vault-grid').innerHTML = filtered.map(s => `
+                <div onclick="openModal(${s.id})" class="group relative backdrop-blur-md rounded-2xl border p-6 transition-all hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(6,182,212,0.1)] flex flex-col h-full cursor-pointer pointer-events-auto bg-white border-slate-200 hover:border-cyan-400 shadow-sm dark:bg-slate-900/50 dark:border-white/10 dark:hover:border-cyan-500/50">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold border bg-slate-100 text-slate-600 border-slate-200 dark:bg-white/10 dark:text-slate-300 dark:border-white/10">${s.category}</span>
+                        <span class="text-xs font-bold px-2 py-1 rounded border ${getImpactStyle(s.impact)}">${s.impact} Impact</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 leading-tight transition-colors group-hover:text-cyan-500 text-slate-900 dark:text-white">${s.title}</h3>
+                    <p class="text-sm leading-relaxed mb-6 flex-grow line-clamp-3 text-slate-600 dark:text-slate-400">${s.content}</p>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-white/10">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center border text-xs font-bold bg-slate-200 border-slate-300 text-slate-700 dark:bg-slate-800 dark:border-white/10 dark:text-white">
+                                ${s.author.substring(0, 2).toUpperCase()}
+                            </div>
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-300">@${s.author}</span>
+                        </div>
+                        <button onclick="upvote(event, ${s.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors border bg-slate-50 hover:bg-cyan-50 hover:text-cyan-600 text-slate-500 border-slate-200 hover:border-cyan-300 dark:bg-white/5 dark:hover:bg-cyan-500/20 dark:hover:text-cyan-400 dark:text-slate-400 dark:border-transparent dark:hover:border-cyan-500/30">
+                            <i data-lucide="thumbs-up" class="w-4 h-4"></i>
+                            <span class="text-sm font-bold">${s.upvotes}</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openModal(id) {
+            const s = state.strategies.find(x => x.id === id);
+            if(!s) return;
+            
+            document.documentElement.classList.add('modal-open');
+            
+            document.getElementById('modal-container').innerHTML = `
+                <div class="fixed inset-0 z-[60] overflow-y-auto backdrop-blur-sm animate-in fade-in pointer-events-auto bg-slate-900/40 dark:bg-slate-950/80" onclick="closeModal()">
+                    <div class="min-h-full flex items-center justify-center p-4 sm:p-6">
+                        <div class="border rounded-3xl max-w-2xl w-full p-8 relative shadow-[0_0_50px_rgba(6,182,212,0.15)] animate-in zoom-in-95 duration-200 bg-white border-slate-200 dark:bg-slate-900 dark:border-white/10" onclick="event.stopPropagation()">
+                            <button onclick="closeModal()" class="absolute top-6 right-6 p-2 rounded-full transition-colors text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 dark:text-slate-400 dark:hover:text-white dark:bg-white/5 dark:hover:bg-white/10">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                            
+                            <div class="flex items-center gap-3 mb-6 pr-10">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold border bg-slate-100 text-slate-600 border-slate-200 dark:bg-white/10 dark:text-slate-300 dark:border-white/10">${s.category}</span>
+                                <span class="text-xs font-bold px-2 py-1 rounded border ${getImpactStyle(s.impact)}">${s.impact} Impact</span>
+                            </div>
+                            
+                            <h2 class="text-3xl font-black mb-6 leading-tight text-slate-900 dark:text-white">${s.title}</h2>
+                            
+                            <div class="rounded-xl p-6 mb-8 border leading-relaxed text-lg whitespace-pre-wrap bg-slate-50 border-slate-200 text-slate-700 dark:bg-slate-950/50 dark:border-white/5 dark:text-slate-300">${s.content}</div>
+                            
+                            <div class="flex items-center justify-between pt-6 border-t border-slate-200 dark:border-white/10">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center border-2 border-slate-900 text-lg font-bold text-white shadow-lg">
+                                        ${s.author.substring(0, 2).toUpperCase()}
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Shared by</div>
+                                        <div class="font-bold text-slate-900 dark:text-white">@${s.author}</div>
+                                    </div>
+                                </div>
+                                <button onclick="upvote(event, ${s.id}); openModal(${s.id});" class="flex items-center gap-2 px-6 py-3 rounded-xl transition-all border group bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border-cyan-200 hover:border-cyan-300 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 dark:text-cyan-400 dark:border-cyan-500/30 dark:hover:border-cyan-500/50">
+                                    <i data-lucide="thumbs-up" class="w-5 h-5 group-hover:-translate-y-1 transition-transform"></i>
+                                    <span class="font-bold text-lg">${s.upvotes}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.documentElement.classList.remove('modal-open');
+            document.getElementById('modal-container').innerHTML = '';
+        }
+
+        function renderLeaderboard() {
+            const stats = state.strategies.reduce((acc, strat) => {
+                if (!acc[strat.author]) acc[strat.author] = { name: strat.author, points: 0, categories: new Set() };
+                acc[strat.author].points += strat.upvotes;
+                acc[strat.author].categories.add(strat.category);
+                return acc;
+            }, {});
+            
+            const leaders = Object.values(stats)
+                .sort((a, b) => b.points - a.points)
+                .slice(0, 10)
+                .map((l, i) => ({ rank: i + 1, name: l.name, points: l.points, tags: Array.from(l.categories).slice(0, 2).join(', ') }));
+
+            document.getElementById('leaderboard-grid').innerHTML = leaders.map((l, i) => {
+                const colorMap = ['text-yellow-500', 'text-slate-400', 'text-amber-600'];
+                const rankColor = colorMap[i] || 'text-slate-400 dark:text-slate-600';
+                
+                return `
+                <div class="flex items-center justify-between p-6 border-b transition-colors border-slate-100 hover:bg-slate-50 dark:border-white/5 dark:hover:bg-white/5">
+                    <div class="flex items-center gap-6">
+                        <div class="text-2xl font-black w-8 text-center ${rankColor}">#${l.rank}</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">@${l.name}</h3>
+                            <p class="text-xs font-semibold mt-1 text-slate-500">${l.tags}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xl font-black text-cyan-500">${l.points}</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Impact Score</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function upvote(e, id) {
+            if(e) e.stopPropagation();
+            state.strategies = state.strategies.map(s => s.id === id ? { ...s, upvotes: s.upvotes + 1 } : s);
+            localStorage.setItem('nexus_strats_v2', JSON.stringify(state.strategies));
+            if(state.page === 'vault') renderVault();
+            showToast("Strategy upvoted!");
+        }
+
+        document.getElementById('share-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newStrat = {
+                id: Date.now(),
+                title: document.getElementById('sf-title').value,
+                category: document.getElementById('sf-cat').value,
+                impact: document.getElementById('sf-impact').value,
+                content: document.getElementById('sf-content').value,
+                author: "GuestHacker",
+                upvotes: 0,
+                timestamp: Date.now()
+            };
+            state.strategies.push(newStrat);
+            localStorage.setItem('nexus_strats_v2', JSON.stringify(state.strategies));
+            document.getElementById('share-form').reset();
+            showToast("Strategy deployed to the Vault!");
+            navigate('vault');
+        });
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            t.classList.remove('hide');
+            t.classList.add('show');
+            setTimeout(() => { t.classList.remove('show'); t.classList.add('hide'); }, 3000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
